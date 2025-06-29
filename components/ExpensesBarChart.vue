@@ -9,6 +9,7 @@ import { ref, onMounted, watch, onBeforeUnmount } from 'vue';
 import { Chart, registerables } from 'chart.js';
 import type { ChartOptions } from 'chart.js';
 import type { Expense } from '~/types/expense';
+import { useExpensesStore } from '~/stores/expenses';
 
 // Enregistrement des composants nécessaires
 Chart.register(...registerables);
@@ -58,37 +59,22 @@ const defaultOptions: ChartOptions<'bar'> = {
 };
 
 // const getRandomBlueColor = () => {
-//   // Générer des valeurs faibles pour le rouge (0-3)
-//   const red = Math.floor(Math.random() * 4).toString(16);
+//   // Pour des tons pastel, on utilise des valeurs RGB élevées avec dominance bleue
   
-//   // Générer des valeurs faibles à moyennes pour le vert (0-7)
-//   const green = Math.floor(Math.random() * 8).toString(16);
+//   // Rouge : 180-220 (valeurs élevées pour l'effet pastel)
+//   const red = Math.floor(Math.random() * 41) + 180;
   
-//   // Générer des valeurs élevées pour le bleu (8-F)
-//   const blueValues = '89ABCDEF';
-//   const blue = blueValues[Math.floor(Math.random() * blueValues.length)];
+//   // Vert : 190-230 (légèrement plus élevé pour des nuances douces)
+//   const green = Math.floor(Math.random() * 41) + 190;
   
-//   // Assembler la couleur avec des valeurs doubles pour chaque composant
-//   return `#${red}${red}${green}${green}${blue}${blue}`;
+//   // Bleu : 220-255 (valeurs très élevées pour maintenir la dominance bleue)
+//   const blue = Math.floor(Math.random() * 36) + 220;
+  
+//   // Convertir en hexadécimal et assembler
+//   const toHex = (val) => val.toString(16).padStart(2, '0');
+  
+//   return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
 // };
-
-const getRandomBlueColor = () => {
-  // Pour des tons pastel, on utilise des valeurs RGB élevées avec dominance bleue
-  
-  // Rouge : 180-220 (valeurs élevées pour l'effet pastel)
-  const red = Math.floor(Math.random() * 41) + 180;
-  
-  // Vert : 190-230 (légèrement plus élevé pour des nuances douces)
-  const green = Math.floor(Math.random() * 41) + 190;
-  
-  // Bleu : 220-255 (valeurs très élevées pour maintenir la dominance bleue)
-  const blue = Math.floor(Math.random() * 36) + 220;
-  
-  // Convertir en hexadécimal et assembler
-  const toHex = (val) => val.toString(16).padStart(2, '0');
-  
-  return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
-};
 
 const updateChart = () => {
   if (!chart.value) return;
@@ -105,7 +91,9 @@ const updateChart = () => {
   });
 
   const data = sortedExpenses.map(expense => expense.amount);
-  const backgroundColors = sortedExpenses.map(() => getRandomBlueColor());
+  // const backgroundColors = sortedExpenses.map(() => getRandomBlueColor());
+
+  const colors = useExpensesStore().colors;
 
   // Détruire le graphique existant s'il y en a un
   if (chartInstance) {
@@ -124,7 +112,7 @@ const updateChart = () => {
         {
           label: 'Montant (€)',
           data,
-          backgroundColor: backgroundColors,
+          backgroundColor: colors,
           borderWidth: 0,
           borderRadius: 4,
         },

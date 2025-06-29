@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="p-6 max-w-4xl mx-auto">
+    <div class="p-6 max-w-full mx-auto">
       <div class="flex justify-between items-center mb-6">
         <h2 class="text-sm font-bold text-blue-800">Gestion du Budget</h2>
         <div class="flex space-x-2">
@@ -125,19 +125,7 @@ import ExpensesBarChart from '~/components/ExpensesBarChart.vue';
 const expensesStore = useExpensesStore();
 
 
-// Données pour les graphiques
-const colors = [
-  '#3B82F6', // blue-500
-  '#10B981', // emerald-500
-  '#8B5CF6', // violet-500
-  '#EC4899', // pink-500
-  '#F59E0B', // amber-500
-  '#6366F1', // indigo-500
-  '#EF4444', // red-500
-  '#14B8A6', // teal-500
-  '#F97316', // orange-500
-  '#8B5CF6', // purple-500
-];
+
 
 // Données pour le graphique en donut
 const chartData = ref({
@@ -145,7 +133,7 @@ const chartData = ref({
   datasets: [
     {
       data: [] as number[],
-      backgroundColor: colors,
+      backgroundColor: expensesStore.colors,
       borderWidth: 0,
     },
   ],
@@ -158,7 +146,7 @@ const barChartData = ref({
     {
       label: 'Montant',
       data: [] as number[],
-      backgroundColor: colors,
+      backgroundColor: expensesStore.colors,
       borderWidth: 0,
       borderRadius: 4,
     },
@@ -205,7 +193,7 @@ const updateChartData = () => {
       {
         ...barChartData.value.datasets[0],
         data,
-        backgroundColor: colors.slice(0, labels.length),
+        backgroundColor: expensesStore.colors.slice(0, labels.length),
       },
     ],
   };

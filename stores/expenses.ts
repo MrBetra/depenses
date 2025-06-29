@@ -21,6 +21,18 @@ export const useExpensesStore = defineStore('expenses', () => {
   })();
 
   const expenses = ref<Expense[]>(initialExpenses);
+  const allColors = ref([
+    '#3B82F6', // blue-500
+    '#10B981', // emerald-500
+    '#8B5CF6', // violet-500
+    '#EC4899', // pink-500
+    '#F59E0B', // amber-500
+    '#6366F1', // indigo-500
+    '#EF4444', // red-500
+    '#14B8A6', // teal-500
+    '#F97316', // orange-500
+    '#8B5CF6', // purple-500
+  ]);
 
   // Sauvegarder à chaque changement
   watch(expenses, (newVal) => {
@@ -29,6 +41,8 @@ export const useExpensesStore = defineStore('expenses', () => {
 
   // Getters
   const totalExpenses = computed(() => expenses.value.reduce((total, expense) => total + expense.amount, 0));
+
+  const colors = computed(() => allColors.value);
 
   // Actions
   function addExpense(expense: Expense) {
@@ -107,6 +121,7 @@ export const useExpensesStore = defineStore('expenses', () => {
     removeExpense, 
     editExpense, 
     exportExpenses,
-    importExpenses 
+    importExpenses,
+    colors 
   };
 });

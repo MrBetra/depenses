@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6 max-w-4xl mx-auto">
+  <div class="p-6 max-w-full mx-auto">
     <div class="flex justify-between items-center mb-6">
       <h1 class="text-sm font-bold text-blue-800">Gestion du Budget</h1>
       <div class="flex space-x-2">
