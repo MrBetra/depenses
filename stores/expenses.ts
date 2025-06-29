@@ -3,7 +3,9 @@ import { ref, computed, watch } from 'vue';
 import type { Expense } from '~/types/expense';
 
 export const useExpensesStore = defineStore('expenses', () => {
+  
   const EXPENSES_KEY = 'app-budget-expenses';
+  
   // Charger depuis localStorage si dispo
   const initialExpenses: Expense[] = (() => {
     try {

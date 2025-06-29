@@ -1,12 +1,12 @@
 <template>
   <div>
     <div class="p-6 max-w-4xl mx-auto">
-      <h2 class="text-3xl font-bold text-blue-800 mb-6">Gestion du Budget</h2>
+      <h2 class="text-sm font-bold text-blue-800 mb-6">Gestion du Budget</h2>
       
       <!-- Statistiques -->
       <div class="bg-white p-6 rounded-lg shadow-md mb-8">
-        <h3 class="text-xl font-semibold mb-4">Résumé</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <h3 class="text-sm font-semibold mb-4">Résumé</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div class="bg-blue-50 p-4 rounded-lg">
             <p class="text-sm text-blue-600">Dépenses mensuelles</p>
             <p class="text-2xl font-bold">{{ monthlyTotal }} €</p>
@@ -20,14 +20,31 @@
             <p class="text-2xl font-bold">{{ expensesStore.expenses.length }}</p>
           </div>
         </div>
+        
+        <!-- Graphique en donut pour les catégories -->
+        <div class="mt-6">
+          <h3 class="text-sm font-semibold mb-4">Répartition par catégorie</h3>
+          <div class="bg-gray-50 p-4 rounded-lg">
+            <DonutChart 
+              :data="chartData"
+              :options="{
+                plugins: {
+                  legend: {
+                    position: 'right',
+                  }
+                }
+              }"
+            />
+          </div>
+        </div>
       </div>
 
       <!-- Liste des dépenses -->
       <div class="mb-8">
         <div class="flex justify-between items-center mb-4">
-          <h3 class="text-xl font-semibold">Dépenses</h3>
+          <h3 class="text-sm font-semibold">Dépenses</h3>
           <button 
-            class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition-colors"
+            class="bg-blue-500 hover:bg-blue-600 text-sm text-white px-4 py-2 rounded-md transition-colors"
             @click="showForm = !showForm" 
           >
             {{ showForm ? 'Fermer' : 'Ajouter une dépense' }}
@@ -157,24 +174,25 @@
               <div class="flex justify-between items-start">
                 <div>
                   <div class="flex items-center space-x-2">
-                    <span class="font-medium">{{ expense.title }}</span>
-                    <span 
-                      class="text-xs px-2 py-1 rounded-full"
-                      :class="{
-                        'bg-blue-100 text-blue-800': expense.frequency === 'monthly',
-                        'bg-green-100 text-green-800': expense.frequency === 'yearly'
-                      }"
-                    >
-                      {{ expense.frequency === 'monthly' ? 'Mensuel' : 'Annuel' }}
-                    </span>
-                    <span class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
-                      {{ formatDate(expense.date) }}
-                    </span>
+                    <span class="font-medium">{{ expense.title }} :</span>
+                    <span class="font-bold">{{ expense.amount.toFixed(2) }} €</span>
                   </div>
                   <p v-if="expense.description" class="text-sm text-gray-500 mt-1">{{ expense.description }}</p>
                 </div>
                 <div class="flex items-center space-x-3">
-                  <span class="font-bold">{{ expense.amount.toFixed(2) }} €</span>
+                  <span 
+                    class="text-xs px-2 py-1 rounded-full"
+                    :class="{
+                      'bg-blue-100 text-blue-800': expense.frequency === 'monthly',
+                      'bg-green-100 text-green-800': expense.frequency === 'yearly'
+                    }"
+                  >
+                    {{ expense.frequency === 'monthly' ? 'Mensuel' : 'Annuel' }}
+                  </span>
+                  <!-- <span class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
+                    {{ formatDate(expense.date) }}
+                  </span> -->
+                  
                   <div class="flex space-x-1">
                     <button 
                       class="p-1 text-blue-500 hover:text-blue-700"
@@ -228,11 +246,73 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useExpensesStore } from '~/stores/expenses';
+import DonutChart from '~/components/DonutChart.vue';
 import type { Expense } from '~/types/expense';
 
+// Initialisation du store
 const expensesStore = useExpensesStore();
+
+// Calcul des totaux
+const chartData = ref({
+  labels: [] as string[],
+  datasets: [
+    {
+      data: [] as number[],
+      backgroundColor: [
+        '#3B82F6', // blue-500
+        '#10B981', // emerald-500
+        '#8B5CF6', // violet-500
+        '#EC4899', // pink-500
+        '#F59E0B', // amber-500
+        '#6366F1', // indigo-500
+        '#EF4444', // red-500
+        '#14B8A6', // teal-500
+        '#F97316', // orange-500
+        '#8B5CF6', // purple-500
+      ],
+      borderWidth: 0,
+    },
+  ],
+});
+
+const updateChartData = () => {
+  const categories = new Map<string, number>();
+  
+  expensesStore.expenses.forEach(expense => {
+    const amount = expense.amount;
+    const category = expense.category || 'Non catégorisé';
+    
+    if (categories.has(category)) {
+      categories.set(category, categories.get(category)! + amount);
+    } else {
+      categories.set(category, amount);
+    }
+  });
+  
+  // Trier par montant décroissant
+  const sortedCategories = Array.from(categories.entries())
+    .sort((a, b) => b[1] - a[1]);
+  
+  chartData.value = {
+    ...chartData.value,
+    labels: sortedCategories.map(([category]) => category),
+    datasets: [
+      {
+        ...chartData.value.datasets[0],
+        data: sortedCategories.map(([_, amount]) => parseFloat(amount.toFixed(2))),
+      },
+    ],
+  };
+};
+
+// Mettre à jour le graphique lorsque les dépenses changent
+watch(() => expensesStore.expenses, () => {
+  updateChartData();
+}, { immediate: true, deep: true });
+
+// État du formulaire
 const showForm = ref(false);
 const showDeleteModal = ref(false);
 const expenseToDelete = ref<Expense | null>(null);
@@ -248,30 +328,43 @@ const newExpense = ref<Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>>({
   date: new Date().toISOString().split('T')[0],
 });
 
-// Calcul des totaux
 const monthlyTotal = computed(() => {
+  const now = new Date();
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+  
   return expensesStore.expenses
-    .filter(expense => expense.frequency === 'monthly')
+    .filter(expense => {
+      const expenseDate = new Date(expense.date);
+      return expenseDate.getMonth() === currentMonth && 
+             expenseDate.getFullYear() === currentYear;
+    })
     .reduce((total, expense) => total + expense.amount, 0)
     .toFixed(2);
 });
 
 const yearlyTotal = computed(() => {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  
   return expensesStore.expenses
-    .filter(expense => expense.frequency === 'yearly')
+    .filter(expense => {
+      const expenseDate = new Date(expense.date);
+      return expenseDate.getFullYear() === currentYear;
+    })
     .reduce((total, expense) => total + expense.amount, 0)
     .toFixed(2);
 });
 
 // Formater la date pour l'affichage
-const formatDate = (dateString: string) => {
-  const options: Intl.DateTimeFormatOptions = { 
-    year: 'numeric', 
-    month: 'short', 
-    day: 'numeric' 
-  };
-  return new Date(dateString).toLocaleDateString('fr-FR', options);
-};
+// const formatDate = (dateString: string) => {
+//   const options: Intl.DateTimeFormatOptions = { 
+//     year: 'numeric', 
+//     month: 'short', 
+//     day: 'numeric' 
+//   };
+//   return new Date(dateString).toLocaleDateString('fr-FR', options);
+// };
 
 // Réinitialiser le formulaire
 const resetForm = () => {
