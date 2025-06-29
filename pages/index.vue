@@ -16,8 +16,9 @@
             <p class="text-2xl font-bold">{{ yearlyTotal }} €</p>
           </div>
           <div class="bg-purple-50 p-4 rounded-lg">
-            <p class="text-sm text-purple-600">Total dépenses</p>
-            <p class="text-2xl font-bold">{{ expensesStore.expenses.length }}</p>
+            <p class="text-sm text-purple-600">Total dépenses mensuelles</p>
+            <!-- <p class="text-2xl font-bold">{{ expensesStore.expenses.length }}</p> -->
+            <p class="text-2xl font-bold">{{ totalExpensesByMonth }} €</p>
           </div>
         </div>
         
@@ -350,31 +351,29 @@ const newExpense = ref<Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>>({
 });
 
 const monthlyTotal = computed(() => {
-  const now = new Date();
-  const currentMonth = now.getMonth();
-  const currentYear = now.getFullYear();
-  
   return expensesStore.expenses
-    .filter(expense => {
-      const expenseDate = new Date(expense.date);
-      return expenseDate.getMonth() === currentMonth && 
-             expenseDate.getFullYear() === currentYear;
-    })
+    .filter(expense => expense.frequency === 'monthly')
     .reduce((total, expense) => total + expense.amount, 0)
     .toFixed(2);
 });
 
 const yearlyTotal = computed(() => {
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  
   return expensesStore.expenses
-    .filter(expense => {
-      const expenseDate = new Date(expense.date);
-      return expenseDate.getFullYear() === currentYear;
-    })
+    .filter(expense => expense.frequency === 'yearly')
     .reduce((total, expense) => total + expense.amount, 0)
     .toFixed(2);
+});
+
+const totalExpensesByMonth = computed(() => {
+  const monthlyExpenses = expensesStore.expenses
+    .filter(expense => expense.frequency === 'monthly')
+    .reduce((total, expense) => total + expense.amount, 0);
+
+  const yearlyExpenses = expensesStore.expenses
+    .filter(expense => expense.frequency === 'yearly')
+    .reduce((total, expense) => total + expense.amount, 0);
+
+  return (monthlyExpenses + yearlyExpenses / 12).toFixed(2);
 });
 
 // Formater la date pour l'affichage
