@@ -38,11 +38,68 @@
                 :data="chartData"
               />
             </div>
-            
+
             <div class="bg-gray-50 p-4 rounded-lg">
               <h4 class="text-sm font-medium mb-2 text-center">Dépenses par catégorie</h4>
               <BarChart 
                 :data="barChartData"
+              />
+            </div>
+          </div>
+          
+          <!-- Graphique des dépenses individuelles -->
+          <div class="mt-6">
+            <h3 class="text-sm font-semibold mb-4">Dépenses détaillées</h3>
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <ExpensesBarChart 
+                :expenses="expensesStore.expenses"
+                :options="{
+                  indexAxis: 'x',
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  scales: {
+                    x: {
+                      ticks: {
+                        autoSkip: false,
+                        maxRotation: 0,
+                        minRotation: 0,
+                        font: {
+                          size: 10
+                        }
+                      }
+                    },
+                    y: {
+                      ticks: {
+                        callback: function(value) {
+                          return value + '€';
+                        }
+                      }
+                    }
+                  },
+                  plugins: {
+                    legend: {
+                      display: false
+                    },
+                    tooltip: {
+                      callbacks: {
+                        title: function(context) {
+                          return context[0].label;
+                        },
+                        label: function(context) {
+                          const expense = expensesStore.expenses[context.dataIndex];
+                          const date = new Date(expense.date).toLocaleDateString('fr-FR');
+                          const category = expense.category || 'Non catégorisé';
+                          return [
+                            `Montant: ${expense.amount}€`,
+                            `Catégorie: ${category}`,
+                            `Date: ${date}`,
+                            expense.description ? `Note: ${expense.description}` : ''
+                          ].filter(Boolean);
+                        }
+                      }
+                    }
+                  }
+                }"
               />
             </div>
           </div>
@@ -61,6 +118,7 @@ import { useExpensesStore } from '~/stores/expenses';
 import 'vue-toastification/dist/index.css';
 import DonutChart from '~/components/DonutChart.vue';
 import BarChart from '~/components/BarChart.vue';
+import ExpensesBarChart from '~/components/ExpensesBarChart.vue';
 
 
 // Initialisation du store
