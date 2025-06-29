@@ -31,17 +31,20 @@
         <!-- Graphique en donut pour les catégories -->
         <div class="mt-6">
           <h3 class="text-sm font-semibold mb-4">Répartition par catégorie</h3>
-          <div class="bg-gray-50 p-4 rounded-lg">
-            <DonutChart 
-              :data="chartData"
-              :options="{
-                plugins: {
-                  legend: {
-                    position: 'right',
-                  }
-                }
-              }"
-            />
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <h4 class="text-sm font-medium mb-2 text-center">Répartition par catégorie</h4>
+              <DonutChart 
+                :data="chartData"
+              />
+            </div>
+            
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <h4 class="text-sm font-medium mb-2 text-center">Dépenses par catégorie</h4>
+              <BarChart 
+                :data="barChartData"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -57,31 +60,49 @@ import { useExpensesStore } from '~/stores/expenses';
 
 import 'vue-toastification/dist/index.css';
 import DonutChart from '~/components/DonutChart.vue';
+import BarChart from '~/components/BarChart.vue';
 
 
 // Initialisation du store
 const expensesStore = useExpensesStore();
 
 
-// Calcul des totaux
+// Données pour les graphiques
+const colors = [
+  '#3B82F6', // blue-500
+  '#10B981', // emerald-500
+  '#8B5CF6', // violet-500
+  '#EC4899', // pink-500
+  '#F59E0B', // amber-500
+  '#6366F1', // indigo-500
+  '#EF4444', // red-500
+  '#14B8A6', // teal-500
+  '#F97316', // orange-500
+  '#8B5CF6', // purple-500
+];
+
+// Données pour le graphique en donut
 const chartData = ref({
   labels: [] as string[],
   datasets: [
     {
       data: [] as number[],
-      backgroundColor: [
-        '#3B82F6', // blue-500
-        '#10B981', // emerald-500
-        '#8B5CF6', // violet-500
-        '#EC4899', // pink-500
-        '#F59E0B', // amber-500
-        '#6366F1', // indigo-500
-        '#EF4444', // red-500
-        '#14B8A6', // teal-500
-        '#F97316', // orange-500
-        '#8B5CF6', // purple-500
-      ],
+      backgroundColor: colors,
       borderWidth: 0,
+    },
+  ],
+});
+
+// Données pour le graphique en barres
+const barChartData = ref({
+  labels: [] as string[],
+  datasets: [
+    {
+      label: 'Montant',
+      data: [] as number[],
+      backgroundColor: colors,
+      borderWidth: 0,
+      borderRadius: 4,
     },
   ],
 });
@@ -104,13 +125,29 @@ const updateChartData = () => {
   const sortedCategories = Array.from(categories.entries())
     .sort((a, b) => b[1] - a[1]);
   
+  const labels = sortedCategories.map(([category]) => category);
+  const data = sortedCategories.map(([_, amount]) => parseFloat(amount.toFixed(2)));
+  
+  // Mettre à jour le graphique en donut
   chartData.value = {
     ...chartData.value,
-    labels: sortedCategories.map(([category]) => category),
+    labels,
     datasets: [
       {
         ...chartData.value.datasets[0],
-        data: sortedCategories.map(([_, amount]) => parseFloat(amount.toFixed(2))),
+        data,
+      },
+    ],
+  };
+  
+  // Mettre à jour le graphique en barres
+  barChartData.value = {
+    labels,
+    datasets: [
+      {
+        ...barChartData.value.datasets[0],
+        data,
+        backgroundColor: colors.slice(0, labels.length),
       },
     ],
   };
