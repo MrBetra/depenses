@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed, watch } from 'vue';
 import type { Expense } from '~/types/expense';
+import { saveAs } from 'file-saver';
 
 export const useExpensesStore = defineStore('expenses', () => {
   
@@ -45,5 +46,67 @@ export const useExpensesStore = defineStore('expenses', () => {
     }
   }
 
-  return { expenses, totalExpenses, addExpense, removeExpense, editExpense };
+  // Export des données au format JSON
+  function exportExpenses() {
+    const data = JSON.stringify(expenses.value, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    saveAs(blob, `budget-export-${new Date().toISOString().split('T')[0]}.json`);
+  }
+
+  // Import des données depuis un fichier JSON
+  function importExpenses(file: File): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      
+      reader.onload = (event) => {
+        try {
+          const content = event.target?.result as string;
+          const parsedExpenses = JSON.parse(content);
+          
+          if (!Array.isArray(parsedExpenses)) {
+            throw new Error('Le fichier doit contenir un tableau de dépenses');
+          }
+          
+          // Validation basique des données
+          const validExpenses = parsedExpenses.filter(expense => 
+            expense && 
+            typeof expense.id === 'string' && 
+            typeof expense.amount === 'number' &&
+            typeof expense.description === 'string' &&
+            expense.date
+          );
+          
+          if (validExpenses.length === 0) {
+            throw new Error('Aucune dépense valide trouvée dans le fichier');
+          }
+          
+          // Demander confirmation avant d'écraser les données existantes
+          if (confirm(`Êtes-vous sûr de vouloir importer ${validExpenses.length} dépense(s) ? Cela écrasera vos données actuelles.`)) {
+            expenses.value = validExpenses;
+            resolve();
+          } else {
+            reject(new Error('Import annulé par l\'utilisateur'));
+          }
+        } catch (error) {
+          reject(error);
+        }
+      };
+      
+      reader.onerror = () => {
+        reject(new Error('Erreur lors de la lecture du fichier'));
+      };
+      
+      reader.readAsText(file);
+    });
+  }
+
+  return { 
+    expenses, 
+    totalExpenses, 
+    addExpense, 
+    removeExpense, 
+    editExpense, 
+    exportExpenses,
+    importExpenses 
+  };
 });

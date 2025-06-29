@@ -43,16 +43,34 @@
       <div class="mb-8">
         <div class="flex justify-between items-center mb-4">
           <h3 class="text-sm font-semibold">Dépenses</h3>
-          <button 
-            class="bg-blue-500 hover:bg-blue-600 text-sm text-white px-4 py-2 rounded-md transition-colors"
-            @click="showForm = !showForm" 
-          >
-            {{ showForm ? 'Fermer' : 'Ajouter une dépense' }}
-          </button>
+          <div class="flex space-x-2">
+            <button 
+              class="bg-gray-200 hover:bg-gray-300 text-sm text-gray-800 px-4 py-2 rounded-md transition-colors flex items-center"
+              @click="exportData"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Exporter
+            </button>
+            <label class="bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-md transition-colors flex items-center cursor-pointer">
+              <input type="file" class="hidden" accept=".json" @change="importData">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              Importer
+            </label>
+            <button 
+              class="bg-blue-500 hover:bg-blue-600 text-sm text-white px-4 py-2 rounded-md transition-colors"
+              @click="showForm = true"
+            >
+              + Nouvelle dépense
+            </button>
+          </div>
         </div>
 
         <!-- Modale d'ajout/édition de dépense -->
-        <div v-if="showForm" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-40" @click.self="resetForm">
+        <div v-if="showForm" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-40" @click.self="resetForm">
           <div class="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
             <div class="p-6">
               <div class="flex justify-between items-center mb-4">
@@ -248,11 +266,14 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useExpensesStore } from '~/stores/expenses';
+import { useToast } from 'vue-toastification';
+import 'vue-toastification/dist/index.css';
 import DonutChart from '~/components/DonutChart.vue';
 import type { Expense } from '~/types/expense';
 
 // Initialisation du store
 const expensesStore = useExpensesStore();
+const toast = useToast();
 
 // Calcul des totaux
 const chartData = ref({
@@ -443,6 +464,37 @@ const deleteExpense = () => {
     expensesStore.removeExpense(expenseToDelete.value);
     showDeleteModal.value = false;
     expenseToDelete.value = null;
+  }
+};
+
+// Exporter les données au format JSON
+const exportData = () => {
+  try {
+    expensesStore.exportExpenses();
+    toast.success('Export réussi !');
+  } catch (error) {
+    console.error('Erreur lors de l\'export :', error);
+    toast.error('Erreur lors de l\'export des données');
+  }
+};
+
+// Importer des données depuis un fichier JSON
+const importData = async (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  if (!input.files || input.files.length === 0) return;
+  
+  const file = input.files[0];
+  
+  try {
+    await expensesStore.importExpenses(file);
+    toast.success(`Import réussi ! ${expensesStore.expenses.length} dépenses chargées.`);
+  } catch (error) {
+    console.error('Erreur lors de l\'import :', error);
+    const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+    toast.error(`Échec de l'import : ${errorMessage}`);
+  } finally {
+    // Réinitialiser l'input pour permettre la sélection du même fichier
+    input.value = '';
   }
 };
 </script>

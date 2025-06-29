@@ -35,6 +35,11 @@ export default defineNuxtConfig({
     ]
   },
 
+  // Plugins
+  plugins: [
+    '~/plugins/toast.ts'
+  ],
+
   // Modules
   modules: [
     '@pinia/nuxt',
