@@ -5,6 +5,7 @@ export interface Expense {
   title: string;
   description: string;
   amount: number;
+  monthlyAmount: number;
   frequency: ExpenseFrequency;
   category: string; // Ajout du champ category
   date: string; // Format: YYYY-MM-DD

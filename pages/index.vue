@@ -1,17 +1,11 @@
 <template>
   <div>
-    <div class="p-6 max-w-full mx-auto">
-      <div class="flex justify-between items-center mb-6">
-        <h2 class="text-sm font-bold text-blue-800">Gestion du Budget</h2>
-        <div class="flex space-x-2">
-          <nuxt-link class="text-blue-500 border-b border-blue-500 text-sm hover:text-blue-600" to="/">Dashboard</nuxt-link>
-          <nuxt-link class="text-blue-500 border-b border-blue-500 text-sm hover:text-blue-600" to="/expenses">Dépenses</nuxt-link>
-        </div>
-      </div>
+    <div class="p-6 max-w-5xl mx-auto">
+      <HeaderNav />
       
       <!-- Statistiques -->
       <div class="bg-white p-6 rounded-lg shadow-md mb-8">
-        <h3 class="text-sm font-semibold mb-4">Résumé</h3>
+        <!-- <h3 class="text-sm font-semibold mb-4">Résumé</h3> -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div class="bg-blue-50 p-4 rounded-lg">
             <p class="text-sm text-blue-600">Dépenses mensuelles</p>
@@ -28,28 +22,29 @@
           </div>
         </div>
         
-        <!-- Graphique en donut pour les catégories -->
+        <!-- Graphiques -->
         <div class="mt-6">
-          <h3 class="text-sm font-semibold mb-4">Répartition par catégorie</h3>
+          <!-- <h3 class="text-sm font-semibold mb-4">Répartition par catégorie</h3> -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-gray-50 p-4 rounded-lg">
-              <h4 class="text-sm font-medium mb-2 text-center">Répartition par catégorie</h4>
+              <h4 class="text-gray-600/65 text-sm  mb-8 text-center">Répartition par catégorie</h4>
               <DonutChart 
                 :data="chartData"
               />
             </div>
 
+            <!-- Graphique des dépenses par mois -->
             <div class="bg-gray-50 p-4 rounded-lg">
-              <h4 class="text-sm font-medium mb-2 text-center">Dépenses par catégorie</h4>
+              <h4 class="text-gray-600/65 text-sm  mb-4 text-center">Dépenses par catégorie et par mois</h4>
               <BarChart 
                 :data="barChartData"
               />
             </div>
           </div>
           
-          <!-- Graphique des dépenses individuelles -->
+          <!-- Graphiques des dépenses individuelles -->
           <div class="mt-6">
-            <h3 class="text-sm font-semibold mb-4">Dépenses détaillées</h3>
+            <h3 class="text-gray-600/65 text-sm mb-4 text-center">Dépenses détaillées par mois</h3>
             <div class="bg-gray-50 p-4 rounded-lg">
               <ExpensesBarChart 
                 :expenses="expensesStore.expenses"
@@ -60,41 +55,16 @@
                   scales: {
                     x: {
                       ticks: {
-                        autoSkip: false,
-                        maxRotation: 0,
-                        minRotation: 0,
+                        autoSkip: true,
                         font: {
                           size: 10
-                        }
+                        },
                       }
                     },
                     y: {
                       ticks: {
                         callback: function(value) {
                           return value + '€';
-                        }
-                      }
-                    }
-                  },
-                  plugins: {
-                    legend: {
-                      display: false
-                    },
-                    tooltip: {
-                      callbacks: {
-                        title: function(context) {
-                          return context[0].label;
-                        },
-                        label: function(context) {
-                          const expense = expensesStore.expenses[context.dataIndex];
-                          const date = new Date(expense.date).toLocaleDateString('fr-FR');
-                          const category = expense.category || 'Non catégorisé';
-                          return [
-                            `Montant: ${expense.amount}€`,
-                            `Catégorie: ${category}`,
-                            `Date: ${date}`,
-                            expense.description ? `Note: ${expense.description}` : ''
-                          ].filter(Boolean);
                         }
                       }
                     }
@@ -124,7 +94,7 @@ import ExpensesBarChart from '~/components/ExpensesBarChart.vue';
 // Initialisation du store
 const expensesStore = useExpensesStore();
 
-
+console.log(expensesStore.expenses);
 
 
 // Données pour le graphique en donut
@@ -144,11 +114,9 @@ const barChartData = ref({
   labels: [] as string[],
   datasets: [
     {
-      label: 'Montant',
+      label: 'Montant (€)',
       data: [] as number[],
       backgroundColor: expensesStore.colors,
-      borderWidth: 0,
-      borderRadius: 4,
     },
   ],
 });
@@ -157,7 +125,7 @@ const updateChartData = () => {
   const categories = new Map<string, number>();
   
   expensesStore.expenses.forEach(expense => {
-    const amount = expense.amount;
+    const amount = expense.monthlyAmount || expense.amount; // Utilisation de monthlyAmount s'il existe
     const category = expense.category || 'Non catégorisé';
     
     if (categories.has(category)) {
@@ -172,7 +140,7 @@ const updateChartData = () => {
     .sort((a, b) => b[1] - a[1]);
   
   const labels = sortedCategories.map(([category]) => category);
-  const data = sortedCategories.map(([_, amount]) => parseFloat(amount.toFixed(2)));
+  const data = sortedCategories.map(([_, monthlyAmount]) => parseFloat(monthlyAmount.toFixed(2)));
   
   // Mettre à jour le graphique en donut
   chartData.value = {
@@ -194,6 +162,7 @@ const updateChartData = () => {
         ...barChartData.value.datasets[0],
         data,
         backgroundColor: expensesStore.colors.slice(0, labels.length),
+        label: 'Montant mensuel (€)',
       },
     ],
   };
@@ -222,27 +191,12 @@ const yearlyTotal = computed(() => {
 
 const totalExpensesByMonth = computed(() => {
   const monthlyExpenses = expensesStore.expenses
-    .filter(expense => expense.frequency === 'monthly')
-    .reduce((total, expense) => total + expense.amount, 0);
+    .reduce((total, expense) => total + expense.monthlyAmount, 0);
 
-  const yearlyExpenses = expensesStore.expenses
-    .filter(expense => expense.frequency === 'yearly')
-    .reduce((total, expense) => total + expense.amount, 0);
-
-  return (monthlyExpenses + yearlyExpenses / 12).toFixed(2);
+  return monthlyExpenses.toFixed(2);
 });
-
-// Formater la date pour l'affichage
-// const formatDate = (dateString: string) => {
-//   const options: Intl.DateTimeFormatOptions = { 
-//     year: 'numeric', 
-//     month: 'short', 
-//     day: 'numeric' 
-//   };
-//   return new Date(dateString).toLocaleDateString('fr-FR', options);
-// };
 </script>
 
 <style scoped>
-/* Ajoutez des styles personnalisés si nécessaire */
+
 </style>

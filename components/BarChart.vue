@@ -28,7 +28,8 @@ const defaultOptions: ChartOptions<'bar'> = {
   maintainAspectRatio: false,
   plugins: {
     legend: {
-      position: 'none',
+      display: false,
+      position: 'top',
     },
     tooltip: {
       callbacks: {

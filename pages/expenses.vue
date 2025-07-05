@@ -1,40 +1,59 @@
 <template>
-  <div class="p-6 max-w-full mx-auto">
-    <div class="flex justify-between items-center mb-6">
-      <h1 class="text-sm font-bold text-blue-800">Gestion du Budget</h1>
-      <div class="flex space-x-2">
-          <nuxt-link class="text-blue-500 border-b border-blue-500 text-sm hover:text-blue-600" to="/">Dashboard</nuxt-link>
-          <nuxt-link class="text-blue-500 border-b border-blue-500 text-sm hover:text-blue-600" to="/expenses">Dépenses</nuxt-link>
-        </div>
-    </div>
+  <div class="p-6 max-w-5xl mx-auto">
+    <HeaderNav />
 
     <!-- Liste des dépenses -->
     <div class="mb-8">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="text-sm font-semibold">Dépenses</h3>
-        <div class="flex space-x-2">
-          <button 
-            class="bg-gray-200 hover:bg-gray-300 text-sm text-gray-800 px-4 py-2 rounded-md transition-colors flex items-center"
-            @click="exportData"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Exporter
-          </button>
-          <label class="bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-md transition-colors flex items-center cursor-pointer">
-            <input type="file" class="hidden" accept=".json" @change="importData">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-            Importer
-          </label>
-          <button 
-            class="bg-blue-500 hover:bg-blue-600 text-sm text-white px-4 py-2 rounded-md transition-colors"
-            @click="showForm = true"
-          >
-            + Nouvelle dépense
-          </button>
+      <div class="flex flex-col space-y-4 mb-3">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-3xl font-semibold">Dépenses</h3>
+          <div class="flex space-x-2">
+            <button 
+              class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors flex items-center cursor-pointer"
+              @click="showForm = true"
+            >
+              <UIcon name="solar:add-circle-line-duotone" class="size-6" />
+              Nouvelle dépense
+            </button>
+          </div>
+        </div>
+        
+        <div class="flex flex-col md:flex-row md:justify-between gap-4">
+          <div class="">
+            <div class="relative">
+              <select 
+                v-model="selectedCategory"
+                class="w-full bg-white border border-gray-300 rounded-lg px-3 py-3 pr-10 text-sm focus:outline-none focus:ring-3 focus:ring-blue-100 appearance-none"
+              >
+                <option value="">Toutes les catégories</option>
+                <option v-for="category in categories" :key="category.value" :value="category.value">
+                  {{ category.label }}
+                </option>
+              </select>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="flex space-x-2 overflow-x-auto pb-2">
+            <button 
+              v-for="option in sortOptions" 
+              :key="option.value"
+              class="px-3 py-1.5 text-sm rounded-full whitespace-nowrap flex-shrink-0"
+              :class="{
+                'bg-blue-100 text-blue-800': sortBy === option.value,
+                'bg-gray-100 text-gray-600 hover:bg-gray-200': sortBy !== option.value
+              }"
+              @click="sortBy = option.value as any"
+            >
+              <span class="flex items-center">
+                <UIcon :name="`${option.icon}`" class="size-5 mr-1" />
+                {{ option.label }}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -97,27 +116,32 @@
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
-                  <select 
-                    v-model="newExpense.category"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="logement">Logement</option>
-                    <option value="alimentation">Alimentation</option>
-                    <option value="transport">Transport</option>
-                    <option value="loisirs">Loisirs</option>
-                    <option value="sante">Santé</option>
-                    <option value="autre">Autre</option>
-                  </select>
+                  <div class="relative">
+                    <select 
+                      v-model="newExpense.category"
+                      class="appearance-none w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option v-for="category in categories" :key="category.value" :value="category.value">{{ category.label }}</option>
+                    </select>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="absolute right-2 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Fréquence</label>
-                  <select 
-                    v-model="newExpense.frequency"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="monthly">Mensuelle</option>
-                    <option value="yearly">Annuelle</option>
-                  </select>
+                  <div class="relative">
+                    <select 
+                      v-model="newExpense.frequency"
+                      class="appearance-none w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="monthly">Mensuelle</option>
+                      <option value="yearly">Annuelle</option>
+                    </select>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="absolute right-2 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
                 </div>
               </div>
               
@@ -134,14 +158,14 @@
               <div class="flex justify-end space-x-3 pt-4">
                 <button 
                   type="button" 
-                  class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors"
+                  class="text-white bg-gradient-to-r from-gray-500 via-gray-600 to-gray-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-gray-300 shadow-lg shadow-gray-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2"
                   @click="resetForm"
                 >
                   Annuler
                 </button>
                 <button 
                   type="submit" 
-                  class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
+                  class="text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 shadow-lg shadow-blue-500/50 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2"
                 >
                   {{ isEditing ? 'Mettre à jour' : 'Ajouter' }}
                 </button>
@@ -153,57 +177,76 @@
 
       <!-- Liste des dépenses -->
       <div class="bg-white rounded-lg shadow overflow-hidden">
-        <div v-if="expensesStore.expenses.length === 0" class="p-6 text-center text-gray-500">
+        <div v-if="sortedExpenses.length === 0" class="p-6 text-center text-gray-500">
           Aucune dépense enregistrée pour le moment.
         </div>
         <ul v-else class="divide-y divide-gray-200">
-          <li v-for="expense in expensesStore.expenses" :key="expense.id" class="p-4 hover:bg-gray-50">
+          <li v-for="expense in sortedExpenses" :key="expense.id" class="p-4 hover:bg-gray-50">
             <div class="flex justify-between items-start">
               <div>
                 <div class="flex items-center space-x-2">
+                  <span 
+                      class="text-xs px-2 py-1 rounded-full"
+                      :class="{
+                        'bg-blue-100 text-blue-800': expense.frequency === 'monthly',
+                        'bg-green-100 text-green-800': expense.frequency === 'yearly'
+                      }"
+                    >
+                    {{ expense.frequency === 'monthly' ? 'Mensuel' : 'Annuel' }}
+                  </span>
                   <span class="font-medium">{{ expense.title }} :</span>
                   <span class="font-bold">{{ expense.amount.toFixed(2) }} €</span>
                 </div>
                 <p v-if="expense.description" class="text-sm text-gray-500 mt-1">{{ expense.description }}</p>
               </div>
               <div class="flex items-center space-x-3">
-                <span 
-                  class="text-xs px-2 py-1 rounded-full"
-                  :class="{
-                    'bg-blue-100 text-blue-800': expense.frequency === 'monthly',
-                    'bg-green-100 text-green-800': expense.frequency === 'yearly'
-                  }"
-                >
-                  {{ expense.frequency === 'monthly' ? 'Mensuel' : 'Annuel' }}
-                </span>
+                
                 <!-- <span class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
                   {{ formatDate(expense.date) }}
                 </span> -->
                 
-                <div class="flex space-x-1">
+                <div class="flex space-x-4">
                   <button 
                     class="p-1 text-blue-500 hover:text-blue-700"
                     title="Modifier"
                     @click="editExpense(expense)"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
+                    
+                    <UIcon name="solar:pen-2-broken" class="size-6" />
                   </button>
                   <button 
                     class="p-1 text-red-500 hover:text-red-700"
                     title="Supprimer"
                     @click="confirmDelete(expense)"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
+                    
+                    <UIcon name="solar:trash-bin-trash-line-duotone" class="size-6" />
                   </button>
                 </div>
               </div>
             </div>
           </li>
         </ul>
+      </div>
+
+      <div class="flex justify-between items-center mt-6">
+        <div class="text-sm text-gray-500">
+          {{ sortedExpenses.length }} dépense{{ sortedExpenses.length !== 1 ? 's' : '' }}
+        </div>
+        <div class="flex gap-2">
+          <button 
+            class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors flex items-center cursor-pointer"
+            @click="exportData"
+          >
+            <UIcon name="solar:download-minimalistic-line-duotone" class="size-4" />
+            Exporter
+          </button>
+          <label class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors flex items-center cursor-pointer">
+            <input type="file" class="hidden" accept=".json" @change="importData">
+            <UIcon name="solar:upload-minimalistic-line-duotone" class="size-4" />
+            Importer
+          </label>
+        </div>
       </div>
     </div>
 
@@ -228,15 +271,15 @@
         </div>
       </div>
     </div>
-
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useExpensesStore } from '~/stores/expenses';
 import type { Expense } from '~/types/expense';
 import { useToast } from 'vue-toastification';
+import { v4 as uuidv4 } from 'uuid';
 
 const toast = useToast();
 const expensesStore = useExpensesStore();
@@ -247,6 +290,55 @@ const showDeleteModal = ref(false);
 const expenseToDelete = ref<Expense | null>(null);
 const isEditing = ref(false);
 
+type SortOption = 'amount-asc' | 'amount-desc' | 'frequency-asc' | 'frequency-desc';
+
+const sortBy = ref<SortOption>('amount-desc');
+const selectedCategory = ref<string>('');
+
+const sortOptions: {
+  icon: string; value: SortOption; label: string 
+}[] = [
+  {value: 'amount-asc', label: 'Montant €', icon: 'solar:arrow-down-line-duotone'},
+  {value: 'amount-desc', label: 'Montant €', icon: 'solar:arrow-up-line-duotone'},
+  {value: 'frequency-asc', label: 'Mensuel', icon: 'solar:calendar-line-duotone'},
+  {value: 'frequency-desc', label: 'Annuel', icon: 'solar:calendar-line-duotone'},
+];
+
+const categories = [
+  { label: 'Logement', value: 'logement' },
+  { label: 'Alimentation', value: 'alimentation' },
+  { label: 'Transport', value: 'transport' },
+  { label: 'Loisirs', value: 'loisirs' },
+  { label: 'Santé', value: 'sante' },
+  { label: 'Autre', value: 'autre' },
+];
+
+const filteredExpenses = computed(() => {
+  if (!selectedCategory.value) return expensesStore.expenses;
+  return expensesStore.expenses.filter(expense => expense.category === selectedCategory.value);
+});
+
+const sortedExpenses = computed(() => {
+  return [...filteredExpenses.value].sort((a, b) => {
+    if (sortBy.value.startsWith('amount')) {
+      return sortBy.value === 'amount-asc' 
+        ? a.amount - b.amount 
+        : b.amount - a.amount;
+    } else {
+      // Pour la fréquence, on trie d'abord par fréquence, puis par montant
+      if (a.frequency !== b.frequency) {
+        const order = sortBy.value === 'frequency-asc' ? 1 : -1;
+        return (a.frequency === 'monthly' ? -1 : 1) * order;
+      }
+      return b.amount - a.amount; // Par défaut, tri par montant décroissant
+    }
+  });
+});
+
+const now = new Date().toLocaleDateString('sv-SE', {
+    timeZone: 'Europe/Paris'
+});
+
 // Initialisation du formulaire avec des valeurs par défaut
 const newExpense = ref<Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>>({
   title: '',
@@ -254,8 +346,11 @@ const newExpense = ref<Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>>({
   amount: 0,
   category: 'autre',
   frequency: 'monthly',
-  date: new Date().toISOString().split('T')[0],
+  date: now,
+  monthlyAmount: 0,
 });
+
+
 
 
 // Réinitialiser le formulaire
@@ -267,6 +362,7 @@ const resetForm = () => {
     category: 'autre',
     frequency: 'monthly',
     date: new Date().toISOString().split('T')[0],
+    monthlyAmount: 0,
   };
   isEditing.value = false;
   showForm.value = false;
@@ -277,8 +373,6 @@ const addExpense = () => {
   if (!newExpense.value.title || newExpense.value.amount <= 0) {
     return;
   }
-
-  const now = new Date().toISOString();
   
   // Si on est en mode édition
   if (isEditing.value && expenseToDelete.value) {
@@ -296,7 +390,7 @@ const addExpense = () => {
     // Création d'une nouvelle dépense
     const newExpenseToAdd: Expense = {
       ...newExpense.value,
-      id: Date.now().toString(),
+      id: uuidv4(),
       amount: Number(newExpense.value.amount),
       createdAt: now,
       updatedAt: now,
@@ -318,7 +412,8 @@ const editExpense = (expense: Expense) => {
     category: expense.category,
     frequency: expense.frequency,
     date: expense.date,
-  };
+    monthlyAmount: expense.monthlyAmount,
+    };
   isEditing.value = true;
   showForm.value = true;
 };

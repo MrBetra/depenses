@@ -11,6 +11,9 @@ import type { ChartOptions } from 'chart.js';
 import type { Expense } from '~/types/expense';
 import { useExpensesStore } from '~/stores/expenses';
 
+// Initialisation du store
+const expensesStore = useExpensesStore();
+
 // Enregistrement des composants nécessaires
 Chart.register(...registerables);
 
@@ -19,13 +22,15 @@ const props = defineProps<{
   options?: ChartOptions<'bar'>;
 }>();
 
+
+
 const chart = ref<HTMLCanvasElement | null>(null);
 let chartInstance: Chart<'bar', number[], string> | null = null;
 
 const defaultOptions: ChartOptions<'bar'> = {
   indexAxis: 'y',
   responsive: true,
-  maintainAspectRatio: false,
+  maintainAspectRatio: true,
   plugins: {
     legend: {
       display: false,
@@ -37,7 +42,7 @@ const defaultOptions: ChartOptions<'bar'> = {
           const date = new Date(expense.date).toLocaleDateString('fr-FR');
           const category = expense.category || 'Non catégorisé';
           return [
-            `Montant: ${expense.amount}€`,
+            `Montant: ${expense.monthlyAmount}€`,
             `Catégorie: ${category}`,
             `Date: ${date}`,
             expense.description ? `Note: ${expense.description}` : ''
@@ -47,7 +52,7 @@ const defaultOptions: ChartOptions<'bar'> = {
     }
   },
   scales: {
-    x: {
+    y: {
       beginAtZero: true,
       ticks: {
         callback: function(value) {
@@ -58,42 +63,22 @@ const defaultOptions: ChartOptions<'bar'> = {
   }
 };
 
-// const getRandomBlueColor = () => {
-//   // Pour des tons pastel, on utilise des valeurs RGB élevées avec dominance bleue
-  
-//   // Rouge : 180-220 (valeurs élevées pour l'effet pastel)
-//   const red = Math.floor(Math.random() * 41) + 180;
-  
-//   // Vert : 190-230 (légèrement plus élevé pour des nuances douces)
-//   const green = Math.floor(Math.random() * 41) + 190;
-  
-//   // Bleu : 220-255 (valeurs très élevées pour maintenir la dominance bleue)
-//   const blue = Math.floor(Math.random() * 36) + 220;
-  
-//   // Convertir en hexadécimal et assembler
-//   const toHex = (val) => val.toString(16).padStart(2, '0');
-  
-//   return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
-// };
-
 const updateChart = () => {
   if (!chart.value) return;
 
   // Trier les dépenses par date (les plus récentes en premier)
-  const sortedExpenses = [...props.expenses].sort((a, b) => 
-    new Date(b.date).getTime() - new Date(a.date).getTime()
-  );
+  // const sortedExpenses = [...props.expenses].sort((a, b) => 
+  //   new Date(b.date).getTime() - new Date(a.date).getTime()
+  // );
+
+  const sortedExpenses = [...props.expenses]
 
   // Préparer les données pour le graphique
   const labels = sortedExpenses.map(expense => {
-    const date = new Date(expense.date);
-    return `${expense.title} (${date.toLocaleDateString('fr-FR')})`;
+    return `${expense.title}`;
   });
 
-  const data = sortedExpenses.map(expense => expense.amount);
-  // const backgroundColors = sortedExpenses.map(() => getRandomBlueColor());
-
-  const colors = useExpensesStore().colors;
+  const data = sortedExpenses.map(expense => expense.monthlyAmount);
 
   // Détruire le graphique existant s'il y en a un
   if (chartInstance) {
@@ -112,9 +97,7 @@ const updateChart = () => {
         {
           label: 'Montant (€)',
           data,
-          backgroundColor: colors,
-          borderWidth: 0,
-          borderRadius: 4,
+          backgroundColor: expensesStore.colors,
         },
       ],
     },

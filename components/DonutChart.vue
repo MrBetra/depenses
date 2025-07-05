@@ -42,7 +42,7 @@ const defaultOptions: ChartOptions<'doughnut'> = {
       }
     }
   },
-  cutout: '70%',
+  cutout: '0%',
 };
 
 const renderChart = () => {

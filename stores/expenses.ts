@@ -3,6 +3,11 @@ import { ref, computed, watch } from 'vue';
 import type { Expense } from '~/types/expense';
 import { saveAs } from 'file-saver';
 
+// Fonction utilitaire pour calculer le montant mensuel
+function calculateMonthlyAmount(amount: number, frequency: 'monthly' | 'yearly'): number {
+  return frequency === 'monthly' ? amount : Number((amount / 12).toFixed(2));
+}
+
 export const useExpensesStore = defineStore('expenses', () => {
   
   const EXPENSES_KEY = 'app-budget-expenses';
@@ -21,18 +26,21 @@ export const useExpensesStore = defineStore('expenses', () => {
   })();
 
   const expenses = ref<Expense[]>(initialExpenses);
+
+  // const allColors = ref(["#3B82F6", "#10B981", "#8B5CF6", "#EC4899", "#F59E0B", "#6366F1", "#EF4444", "#14B8A6", "#F97316", "#8B5CF6"]);
+  // const allColors = ref(["#f72585","#b5179e","#7209b7","#560bad","#480ca8","#3a0ca3","#3f37c9","#4361ee","#4895ef","#4cc9f0"]);
+  // const allColors = ref(["#03045e","#023e8a","#0077b6","#0096c7","#00b4d8","#48cae4","#90e0ef","#ade8f4","#caf0f8"]);
+  // const allColors = ref(["#eac435","#345995","#e40066","#03cea4","#fb4d3d"]);
+  // const allColors = ref(["#0081a7","#00afb9","#fdfcdc","#fed9b7","#f07167"]);
+  // const allColors = ref(["#9b5de5","#f15bb5","#fee440","#00bbf9","#00f5d4"]);
+  // const allColors = ref(["#fbf8cc","#fde4cf","#ffcfd2","#f1c0e8","#cfbaf0","#a3c4f3","#90dbf4","#8eecf5","#98f5e1","#b9fbc0"]);
+  // const allColors = ref(["#ffadad","#ffd6a5","#fdffb6","#caffbf","#9bf6ff","#a0c4ff","#bdb2ff","#ffc6ff","#fffffc"]);
+  // const allColors = ref(["#809bce","#95b8d1","#b8e0d2","#d6eadf","#eac4d5"]);
+  
   const allColors = ref([
-    '#3B82F6', // blue-500
-    '#10B981', // emerald-500
-    '#8B5CF6', // violet-500
-    '#EC4899', // pink-500
-    '#F59E0B', // amber-500
-    '#6366F1', // indigo-500
-    '#EF4444', // red-500
-    '#14B8A6', // teal-500
-    '#F97316', // orange-500
-    '#8B5CF6', // purple-500
+    "#ffd7be", "#e4d6f5", "#cffafe", "#bfdbf7", "#dbeafe", "#f1caca", "#ece9fe", "#f0fdf4",
   ]);
+
 
   // Sauvegarder à chaque changement
   watch(expenses, (newVal) => {
@@ -46,7 +54,11 @@ export const useExpensesStore = defineStore('expenses', () => {
 
   // Actions
   function addExpense(expense: Expense) {
-    expenses.value.push(expense);
+    const expenseWithMonthlyAmount = {
+      ...expense,
+      monthlyAmount: calculateMonthlyAmount(expense.amount, expense.frequency)
+    };
+    expenses.value.push(expenseWithMonthlyAmount);
   }
 
   function removeExpense(expense: Expense) {
@@ -56,7 +68,11 @@ export const useExpensesStore = defineStore('expenses', () => {
   function editExpense(expense: Expense) {
     const index = expenses.value.findIndex((e) => e.id === expense.id);
     if (index > -1) {
-      expenses.value.splice(index, 1, expense);
+      const expenseWithMonthlyAmount = {
+        ...expense,
+        monthlyAmount: calculateMonthlyAmount(expense.amount, expense.frequency)
+      };
+      expenses.value.splice(index, 1, expenseWithMonthlyAmount);
     }
   }
 
