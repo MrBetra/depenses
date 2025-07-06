@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6 max-w-5xl mx-auto">
+  <div class="px-6 py-8 max-w-5xl mx-auto">
     <HeaderNav />
 
     <!-- Liste des dépenses -->
@@ -188,8 +188,8 @@
                   <span 
                       class="text-[9px] uppercase font-semibold tracking-wide px-2 py-1 rounded-full"
                       :class="{
-                        'bg-blue-100 text-blue-800': expense.frequency === 'monthly',
-                        'bg-green-100 text-green-800': expense.frequency === 'yearly'
+                        'bg-purple-100 text-purple-800': expense.frequency === 'monthly',
+                        'bg-orange-100 text-orange-800': expense.frequency === 'yearly'
                       }"
                     >
                     {{ expense.frequency === 'monthly' ? 'Mensuel' : 'Annuel' }}

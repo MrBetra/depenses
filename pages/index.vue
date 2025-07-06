@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="p-6 max-w-5xl mx-auto">
+    <div class="px-6 py-8 max-w-5xl mx-auto">
       <HeaderNav />
       
       <!-- Statistiques -->
@@ -18,16 +18,24 @@
           <div class="bg-[#ffd7be] p-4 rounded-lg border border-[#d8b29a]/50 ring-3 ring-[#fadcc8]/70">
             <p class="text-sm text-[#846c5c]">Dépenses totales mensuelles</p>
             <!-- <p class="text-2xl font-bold">{{ expensesStore.expenses.length }}</p> -->
-            <p class="text-2xl font-bold text-[#5e4a3d]">{{ totalExpensesByMonth }}</p>
+            <p class="text-2xl font-bold text-[#5e4a3d]">{{ totalExpensesByMonthFormatted }}</p>
+            
           </div>
         </div>
         
         <!-- Graphiques -->
         <div class="mt-6">
           <!-- <h3 class="text-sm font-semibold mb-4">Répartition par catégorie</h3> -->
+          <div class="bg-[#f9e9de]/35 p-8 rounded-lg mb-6">
+            <div class=" bg-[#f9e9de]/65 rounded-full mb-2 border border-[#d8b29a]/50">
+              <div class="bg-[#ffd7be] h-2 rounded-full" :style="{ width: percentageUsed + '%' }"></div>
+            </div>
+            <p class="text-xs text-[#846c5c] text-right"><span class="font-bold ">{{ percentageUsed }}%</span> du revenu</p>
+          </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
             <div class="bg-gray-50 p-8 rounded-lg">
-              <h2 class="text-gray-600/65 text-sm  mb-8 text-center">Répartition par catégorie</h2>
+              <h2 class="text-gray-600/65 text-sm  mb-8">Répartition par catégorie</h2>
               <DonutChart 
                 :data="chartData"
               /> 
@@ -35,7 +43,7 @@
 
             <!-- Graphique des dépenses par mois -->
             <div class="bg-gray-50 p-8 rounded-lg">
-              <h2 class="text-gray-600/65 text-sm  mb-4 text-center">Dépenses par catégorie et par mois</h2>
+              <h2 class="text-gray-600/65 text-sm  mb-4">Dépenses par catégorie et par mois</h2>
               <BarChart 
                 :data="barChartData"
               />
@@ -44,7 +52,7 @@
           
           <!-- Graphiques des dépenses individuelles -->
           <div class="mt-6">
-            <h2 class="text-gray-600/65 text-sm mb-4 text-center">Dépenses détaillées par mois</h2>
+            <h2 class="text-gray-600/65 text-sm mb-4">Dépenses détaillées par mois</h2>
             <div class="bg-gray-50 p-4 rounded-lg">
               <ExpensesBarChart 
                 :expenses="expensesStore.expenses"
@@ -195,7 +203,17 @@ const totalExpensesByMonth = computed(() => {
   const monthlyExpenses = expensesStore.expenses
     .reduce((total, expense) => total + expense.monthlyAmount, 0);
 
-  return Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(monthlyExpenses);
+  return monthlyExpenses;
+});
+
+const totalExpensesByMonthFormatted = computed(() => {
+  return Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(totalExpensesByMonth.value);
+});
+
+const percentageUsed = computed(() => {
+  const baseAmount = Number(expensesStore.baseAmount);
+  if (baseAmount <= 0) return 0;
+  return ((totalExpensesByMonth.value / baseAmount) * 100).toFixed(0);
 });
 </script>
 

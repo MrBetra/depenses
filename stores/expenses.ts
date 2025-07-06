@@ -28,18 +28,17 @@ export const useExpensesStore = defineStore('expenses', () => {
   
   const expenses = ref<Expense[]>(initialExpenses);
 
-  const initBaseAmount = ref(() => {
+  // Charger le montant de base depuis le localStorage
+  const loadBaseAmount = () => {
     try {
       const raw = localStorage.getItem(BASE_AMOUNT_KEY);
-      if (!raw) return 100;
-      const parsed = JSON.parse(raw);
-      return parsed;
+      return raw ? JSON.parse(raw) : 100;
     } catch {
       return 100;
     }
-  });
+  };
 
-  const baseAmount = ref(initBaseAmount.value);
+  const baseAmount = ref(loadBaseAmount());
   
   const allColors = ref([
     "#ffd7be", "#e4d6f5", "#cffafe", "#bfdbf7", "#dbeafe", "#f1caca", "#ece9fe", "#f0fdf4",
