@@ -6,8 +6,25 @@
     <div class="mb-8">
       <div class="flex flex-col space-y-4 mb-3">
         <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-          <h1 class="text-3xl font-semibold">Dépenses</h1>
-          <div class="flex flex-wrap gap-4">
+          <div class="flex items-center flex-wrap gap-4">
+            <h1 class="text-3xl font-semibold">Dépenses</h1>
+            
+          </div>
+          <div class="flex items-center flex-wrap gap-4">
+            <div class="flex justify-between items-center">
+              <div class="flex gap-2">
+                <button 
+                  class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer"
+                  @click="exportData"
+                >
+                  <UIcon name="solar:download-minimalistic-line-duotone" class="size-6" />
+                </button>
+                <label class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer">
+                  <input type="file" class="hidden" accept=".json" @change="importData">
+                  <UIcon name="solar:upload-minimalistic-line-duotone" class="size-6" />
+                </label>
+              </div>
+            </div>
             <button 
               class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer"
               @click="showForm = true"
@@ -19,7 +36,7 @@
         </div>
         
         <div class="flex flex-col md:flex-row md:justify-between gap-4">
-          <div>
+          <div class="flex items-center flex-wrap gap-4">
             <div class="relative">
               <select 
                 v-model="selectedCategory"
@@ -35,6 +52,9 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
               </div>
+            </div>
+            <div class="text-sm text-gray-500">
+              {{ sortedExpenses.length }} dépense{{ sortedExpenses.length !== 1 ? 's' : '' }}
             </div>
           </div>
           <div class="flex items-center flex-wrap gap-1.5">
@@ -181,15 +201,15 @@
           Aucune dépense enregistrée pour le moment.
         </div>
         <ul v-else class="divide-y divide-gray-200">
-          <li v-for="expense in sortedExpenses" :key="expense.id" class="p-4 hover:bg-gray-50">
+          <li v-for="expense in sortedExpenses" :key="expense.id" class="group p-4 hover:bg-gray-50">
             <div class="flex justify-between items-center">
               <div>
                 <div class="flex items-center flex-wrap gap-2">
                   <span 
                       class="text-[9px] uppercase font-semibold tracking-wide px-2 py-1 rounded-full"
                       :class="{
-                        'bg-purple-100 text-purple-800': expense.frequency === 'monthly',
-                        'bg-orange-100 text-orange-800': expense.frequency === 'yearly'
+                        'bg-orange-100 text-orange-800': expense.frequency === 'monthly',
+                        'bg-purple-100 text-purple-800': expense.frequency === 'yearly'
                       }"
                     >
                     {{ expense.frequency === 'monthly' ? 'Mensuel' : 'Annuel' }}
@@ -207,7 +227,7 @@
                 
                 <div class="flex justify-center items-center gap-4">
                   <button 
-                    class="w-6 h-6 text-blue-300 hover:text-blue-700"
+                    class="w-6 h-6 text-blue-300 hover:text-blue-700 opacity-0 group-hover:opacity-100"
                     title="Modifier"
                     @click="editExpense(expense)"
                   >
@@ -215,7 +235,7 @@
                     <UIcon name="solar:pen-2-broken" class="size-6" />
                   </button>
                   <button 
-                    class="w-6 h-6 text-red-300 hover:text-red-700"
+                    class="w-6 h-6 text-red-300 hover:text-red-700 opacity-0 group-hover:opacity-100"
                     title="Supprimer"
                     @click="confirmDelete(expense)"
                   >
@@ -292,7 +312,7 @@ const isEditing = ref(false);
 
 type SortOption = 'amount-asc' | 'amount-desc' | 'frequency-asc' | 'frequency-desc';
 
-const sortBy = ref<SortOption>('amount-desc');
+const sortBy = ref<SortOption>('frequency-asc');
 const selectedCategory = ref<string>('');
 
 const sortOptions: {

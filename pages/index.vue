@@ -7,35 +7,46 @@
       <div class="bg-white p-6 rounded-lg shadow-md mb-8">
         <!-- <h3 class="text-sm font-semibold mb-4">Résumé</h3> -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 border border-gray-200 ring-3 ring-gray-100">
-            <p class="text-sm text-gray-500">Dépenses annuelles</p>
-            <p class="text-2xl font-bold">{{ yearlyTotal }}</p>
+          <div class="bg-purple-50 p-4 rounded-lg border-purple-100 border border-purple-200 ring-3 ring-purple-100">
+            <div class="mb-3">
+              <p class="text-sm text-purple-400">Dépenses annuelles</p>
+              <p class="text-2xl font-bold text-purple-900">{{ yearlyTotal }}</p>
+            </div>
+            <div class=" bg-purple-100/65 rounded-full mb-2 border border-purple-200">
+              <div class="bg-purple-200 h-2 rounded-full" :style="{ width: percentageFrequency.yearly + '%' }"></div>
+            </div>
+            <p class="text-xs text-purple-900/45 text-right"><span class="font-bold ">{{ percentageFrequency.yearly }}%</span> des dépenses sont annuelles</p>
           </div>
-          <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 border border-gray-200 ring-3 ring-gray-100">
-            <p class="text-sm text-gray-500">Dépenses mensuelles</p>
-            <p class="text-2xl font-bold">{{ monthlyTotal }}</p>
+          <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 ring-3 ring-blue-100">
+            <div class="mb-3">
+              <p class="text-sm text-blue-500">Dépenses mensuelles</p>
+              <p class="text-2xl font-bold text-blue-900">{{ monthlyTotal }}</p>
+            </div>
+            <div class=" bg-blue-200/65 rounded-full mb-2 border border-blue-200">
+              <div class="bg-blue-300 h-2 rounded-full" :style="{ width: percentageFrequency.monthly + '%' }"></div>
+            </div>
+            <p class="text-xs text-blue-900/45 text-right"><span class="font-bold ">{{ percentageFrequency.monthly }}%</span> des dépenses sont mensuelles</p>
           </div>
-          <div class="bg-[#ffd7be] p-4 rounded-lg border border-[#d8b29a]/50 ring-3 ring-[#fadcc8]/70">
-            <p class="text-sm text-[#846c5c]">Dépenses totales mensuelles</p>
-            <!-- <p class="text-2xl font-bold">{{ expensesStore.expenses.length }}</p> -->
-            <p class="text-2xl font-bold text-[#5e4a3d]">{{ totalExpensesByMonthFormatted }}</p>
-            
+
+          <div class="bg-[#f9e9de]/35 border border-[#d8b29a]/50 ring-3 ring-[#fadcc8]/50 p-4 rounded-lg">
+            <div class="mb-3">
+              <p class="text-sm text-[#846c5c]">Dépenses totales mensuelles</p>
+              <p class="text-2xl font-bold text-[#5e4a3d]">{{ totalExpensesByMonthFormatted }}</p>
+            </div>
+            <div class=" bg-[#f9e9de]/65 rounded-full mb-2 border border-[#d8b29a]/50">
+              <div class="bg-[#ffd7be] h-2 rounded-full" :style="{ width: percentageUsed + '%' }"></div>
+            </div>
+            <p class="text-xs text-[#846c5c]/80 text-right"><span class="font-bold ">{{ percentageUsed }}%</span> du revenu mensuel</p>
           </div>
         </div>
         
         <!-- Graphiques -->
         <div class="mt-6">
-          <!-- <h3 class="text-sm font-semibold mb-4">Répartition par catégorie</h3> -->
-          <div class="bg-[#f9e9de]/35 p-8 rounded-lg mb-6">
-            <div class=" bg-[#f9e9de]/65 rounded-full mb-2 border border-[#d8b29a]/50">
-              <div class="bg-[#ffd7be] h-2 rounded-full" :style="{ width: percentageUsed + '%' }"></div>
-            </div>
-            <p class="text-xs text-[#846c5c] text-right"><span class="font-bold ">{{ percentageUsed }}%</span> du revenu</p>
-          </div>
+          
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
+            <!-- Graphique des dépenses par mois -->
+            <h2 class="col-span-2 text-gray-600/65 text-sm ">Répartitions & Dépenses par catégorie et par mois</h2>
             <div class="bg-gray-50 p-8 rounded-lg">
-              <h2 class="text-gray-600/65 text-sm  mb-8">Répartition par catégorie</h2>
               <DonutChart 
                 :data="chartData"
               /> 
@@ -43,7 +54,6 @@
 
             <!-- Graphique des dépenses par mois -->
             <div class="bg-gray-50 p-8 rounded-lg">
-              <h2 class="text-gray-600/65 text-sm  mb-4">Dépenses par catégorie et par mois</h2>
               <BarChart 
                 :data="barChartData"
               />
@@ -52,7 +62,7 @@
           
           <!-- Graphiques des dépenses individuelles -->
           <div class="mt-6">
-            <h2 class="text-gray-600/65 text-sm mb-4">Dépenses détaillées par mois</h2>
+            <h2 class="text-gray-600/65 text-sm  mb-4">Dépenses détaillées par mois</h2>
             <div class="bg-gray-50 p-4 rounded-lg">
               <ExpensesBarChart 
                 :expenses="expensesStore.expenses"
@@ -214,6 +224,31 @@ const percentageUsed = computed(() => {
   const baseAmount = Number(expensesStore.baseAmount);
   if (baseAmount <= 0) return 0;
   return ((totalExpensesByMonth.value / baseAmount) * 100).toFixed(0);
+});
+
+// Percentage of yearly and monthly expenses
+type PercentageFrequency = {
+  monthly: number;
+  yearly: number;
+};
+
+const percentageFrequency = computed<PercentageFrequency>(() => {
+  const allExpenses = expensesStore.expenses.length;
+  
+  const yearlyExpenses = expensesStore.expenses
+    .filter(expense => expense.frequency === 'yearly')
+    .length;
+  
+  const monthlyExpenses = expensesStore.expenses
+    .filter(expense => expense.frequency === 'monthly')
+    .length;
+  
+  if (allExpenses <= 0) return { monthly: 0, yearly: 0 };
+  
+  return {
+    monthly: Math.round((monthlyExpenses / allExpenses) * 100),
+    yearly: Math.round((yearlyExpenses / allExpenses) * 100)
+  };
 });
 </script>
 
