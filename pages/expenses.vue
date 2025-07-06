@@ -5,11 +5,11 @@
     <!-- Liste des dépenses -->
     <div class="mb-8">
       <div class="flex flex-col space-y-4 mb-3">
-        <div class="flex justify-between items-center mb-6">
-          <h3 class="text-3xl font-semibold">Dépenses</h3>
-          <div class="flex space-x-2">
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+          <h1 class="text-3xl font-semibold">Dépenses</h1>
+          <div class="flex flex-wrap gap-4">
             <button 
-              class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors flex items-center cursor-pointer"
+              class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer"
               @click="showForm = true"
             >
               <UIcon name="solar:add-circle-line-duotone" class="size-6" />
@@ -19,11 +19,11 @@
         </div>
         
         <div class="flex flex-col md:flex-row md:justify-between gap-4">
-          <div class="">
+          <div>
             <div class="relative">
               <select 
                 v-model="selectedCategory"
-                class="w-full bg-white border border-gray-300 rounded-lg px-3 py-3 pr-10 text-sm focus:outline-none focus:ring-3 focus:ring-blue-100 appearance-none"
+                class="w-full bg-white cursor-pointer border border-gray-300 rounded-lg px-3 py-3 pr-10 text-sm ring-3 ring-gray-200 focus:outline-none focus:ring-3 focus:ring-blue-100 appearance-none"
               >
                 <option value="">Toutes les catégories</option>
                 <option v-for="category in categories" :key="category.value" :value="category.value">
@@ -37,19 +37,19 @@
               </div>
             </div>
           </div>
-          <div class="flex space-x-2 overflow-x-auto pb-2">
+          <div class="flex items-center flex-wrap gap-1.5">
             <button 
               v-for="option in sortOptions" 
               :key="option.value"
-              class="px-3 py-1.5 text-sm rounded-full whitespace-nowrap flex-shrink-0"
+              class="inline-block tracking-wide py-2 px-3 text-[10px] font-lg font-semibold uppercase rounded-md whitespace-nowrap flex-shrink-0"
               :class="{
-                'bg-blue-100 text-blue-800': sortBy === option.value,
-                'bg-gray-100 text-gray-600 hover:bg-gray-200': sortBy !== option.value
+                'bg-white text-gray-800 ring-gray-200 shadow-sm': sortBy === option.value,
+                'text-gray-600 hover:bg-white ring-gray-200': sortBy !== option.value
               }"
               @click="sortBy = option.value as any"
             >
-              <span class="flex items-center">
-                <UIcon :name="`${option.icon}`" class="size-5 mr-1" />
+              <span class="flex items-center gap-1">
+                <UIcon :name="`${option.icon}`" class="size-4 mr-1" />
                 {{ option.label }}
               </span>
             </button>
@@ -182,11 +182,11 @@
         </div>
         <ul v-else class="divide-y divide-gray-200">
           <li v-for="expense in sortedExpenses" :key="expense.id" class="p-4 hover:bg-gray-50">
-            <div class="flex justify-between items-start">
+            <div class="flex justify-between items-center">
               <div>
-                <div class="flex items-center space-x-2">
+                <div class="flex items-center flex-wrap gap-2">
                   <span 
-                      class="text-xs px-2 py-1 rounded-full"
+                      class="text-[9px] uppercase font-semibold tracking-wide px-2 py-1 rounded-full"
                       :class="{
                         'bg-blue-100 text-blue-800': expense.frequency === 'monthly',
                         'bg-green-100 text-green-800': expense.frequency === 'yearly'
@@ -205,9 +205,9 @@
                   {{ formatDate(expense.date) }}
                 </span> -->
                 
-                <div class="flex space-x-4">
+                <div class="flex justify-center items-center gap-4">
                   <button 
-                    class="p-1 text-blue-500 hover:text-blue-700"
+                    class="w-6 h-6 text-blue-300 hover:text-blue-700"
                     title="Modifier"
                     @click="editExpense(expense)"
                   >
@@ -215,7 +215,7 @@
                     <UIcon name="solar:pen-2-broken" class="size-6" />
                   </button>
                   <button 
-                    class="p-1 text-red-500 hover:text-red-700"
+                    class="w-6 h-6 text-red-300 hover:text-red-700"
                     title="Supprimer"
                     @click="confirmDelete(expense)"
                   >
@@ -235,13 +235,13 @@
         </div>
         <div class="flex gap-2">
           <button 
-            class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors flex items-center cursor-pointer"
+            class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer"
             @click="exportData"
           >
             <UIcon name="solar:download-minimalistic-line-duotone" class="size-4" />
             Exporter
           </button>
-          <label class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors flex items-center cursor-pointer">
+          <label class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer">
             <input type="file" class="hidden" accept=".json" @change="importData">
             <UIcon name="solar:upload-minimalistic-line-duotone" class="size-4" />
             Importer
@@ -298,8 +298,8 @@ const selectedCategory = ref<string>('');
 const sortOptions: {
   icon: string; value: SortOption; label: string 
 }[] = [
-  {value: 'amount-asc', label: 'Montant €', icon: 'solar:arrow-down-line-duotone'},
-  {value: 'amount-desc', label: 'Montant €', icon: 'solar:arrow-up-line-duotone'},
+  {value: 'amount-asc', label: 'Asc €', icon: 'solar:arrow-down-line-duotone'},
+  {value: 'amount-desc', label: 'Desc €', icon: 'solar:arrow-up-line-duotone'},
   {value: 'frequency-asc', label: 'Mensuel', icon: 'solar:calendar-line-duotone'},
   {value: 'frequency-desc', label: 'Annuel', icon: 'solar:calendar-line-duotone'},
 ];

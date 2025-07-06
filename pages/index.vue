@@ -7,18 +7,18 @@
       <div class="bg-white p-6 rounded-lg shadow-md mb-8">
         <!-- <h3 class="text-sm font-semibold mb-4">Résumé</h3> -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div class="bg-blue-50 p-4 rounded-lg">
-            <p class="text-sm text-blue-600">Dépenses mensuelles</p>
-            <p class="text-2xl font-bold">{{ monthlyTotal }} €</p>
+          <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 border border-gray-200 ring-3 ring-gray-100">
+            <p class="text-sm text-gray-500">Dépenses annuelles</p>
+            <p class="text-2xl font-bold">{{ yearlyTotal }}</p>
           </div>
-          <div class="bg-green-50 p-4 rounded-lg">
-            <p class="text-sm text-green-600">Dépenses annuelles</p>
-            <p class="text-2xl font-bold">{{ yearlyTotal }} €</p>
+          <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 border border-gray-200 ring-3 ring-gray-100">
+            <p class="text-sm text-gray-500">Dépenses mensuelles</p>
+            <p class="text-2xl font-bold">{{ monthlyTotal }}</p>
           </div>
-          <div class="bg-purple-50 p-4 rounded-lg">
-            <p class="text-sm text-purple-600">Total dépenses mensuelles</p>
+          <div class="bg-[#ffd7be] p-4 rounded-lg border border-[#d8b29a]/50 ring-3 ring-[#fadcc8]/70">
+            <p class="text-sm text-[#846c5c]">Dépenses totales mensuelles</p>
             <!-- <p class="text-2xl font-bold">{{ expensesStore.expenses.length }}</p> -->
-            <p class="text-2xl font-bold">{{ totalExpensesByMonth }} €</p>
+            <p class="text-2xl font-bold text-[#5e4a3d]">{{ totalExpensesByMonth }}</p>
           </div>
         </div>
         
@@ -26,16 +26,16 @@
         <div class="mt-6">
           <!-- <h3 class="text-sm font-semibold mb-4">Répartition par catégorie</h3> -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-gray-50 p-4 rounded-lg">
-              <h4 class="text-gray-600/65 text-sm  mb-8 text-center">Répartition par catégorie</h4>
+            <div class="bg-gray-50 p-8 rounded-lg">
+              <h2 class="text-gray-600/65 text-sm  mb-8 text-center">Répartition par catégorie</h2>
               <DonutChart 
                 :data="chartData"
-              />
+              /> 
             </div>
 
             <!-- Graphique des dépenses par mois -->
-            <div class="bg-gray-50 p-4 rounded-lg">
-              <h4 class="text-gray-600/65 text-sm  mb-4 text-center">Dépenses par catégorie et par mois</h4>
+            <div class="bg-gray-50 p-8 rounded-lg">
+              <h2 class="text-gray-600/65 text-sm  mb-4 text-center">Dépenses par catégorie et par mois</h2>
               <BarChart 
                 :data="barChartData"
               />
@@ -44,7 +44,7 @@
           
           <!-- Graphiques des dépenses individuelles -->
           <div class="mt-6">
-            <h3 class="text-gray-600/65 text-sm mb-4 text-center">Dépenses détaillées par mois</h3>
+            <h2 class="text-gray-600/65 text-sm mb-4 text-center">Dépenses détaillées par mois</h2>
             <div class="bg-gray-50 p-4 rounded-lg">
               <ExpensesBarChart 
                 :expenses="expensesStore.expenses"
@@ -176,24 +176,26 @@ watch(() => expensesStore.expenses, () => {
 
 
 const monthlyTotal = computed(() => {
-  return expensesStore.expenses
+  const monthlyExpenses = expensesStore.expenses
     .filter(expense => expense.frequency === 'monthly')
-    .reduce((total, expense) => total + expense.amount, 0)
-    .toFixed(2);
+    .reduce((total, expense) => total + expense.amount, 0);
+
+  return Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(monthlyExpenses);
 });
 
 const yearlyTotal = computed(() => {
-  return expensesStore.expenses
+  const yearlyExpenses = expensesStore.expenses
     .filter(expense => expense.frequency === 'yearly')
-    .reduce((total, expense) => total + expense.amount, 0)
-    .toFixed(2);
+    .reduce((total, expense) => total + expense.amount, 0);
+
+  return Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(yearlyExpenses);
 });
 
 const totalExpensesByMonth = computed(() => {
   const monthlyExpenses = expensesStore.expenses
     .reduce((total, expense) => total + expense.monthlyAmount, 0);
 
-  return monthlyExpenses.toFixed(2);
+  return Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(monthlyExpenses);
 });
 </script>
 

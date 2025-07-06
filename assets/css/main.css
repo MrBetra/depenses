@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
 
-button {
+button, select {
   @apply cursor-pointer;
 }
