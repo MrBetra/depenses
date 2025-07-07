@@ -12,7 +12,7 @@
           </div>
           <div class="flex items-center flex-wrap gap-4">
             <div class="flex justify-between items-center">
-              <div class="flex gap-2">
+              <div class="flex gap-3">
                 <button 
                   class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer"
                   @click="exportData"
@@ -25,6 +25,7 @@
                 </label>
               </div>
             </div>
+            -
             <button 
               class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer"
               @click="showForm = true"
@@ -37,10 +38,24 @@
         
         <div class="flex flex-col md:flex-row md:justify-between gap-4">
           <div class="flex items-center flex-wrap gap-4">
+            <!-- Champ de recherche -->
+            <div class="relative w-full md:w-auto">
+              <div class="relative">
+                <input
+                  v-model="searchQuery"
+                  type="text"
+                  placeholder="Rechercher..."
+                  class="w-full bg-white border border-gray-300 rounded-lg px-4 py-2.5 pl-10 pr-4 text-sm ring-3 ring-gray-200 focus:outline-none focus:ring-3 focus:ring-blue-100"
+                >
+                <UIcon name="solar:magnifer-line-duotone" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 size-4" />
+              </div>
+            </div>
+
+            <!-- Filtre par catégorie -->
             <div class="relative">
               <select 
                 v-model="selectedCategory"
-                class="w-full bg-white cursor-pointer border border-gray-300 rounded-lg px-3 py-3 pr-10 text-sm ring-3 ring-gray-200 focus:outline-none focus:ring-3 focus:ring-blue-100 appearance-none"
+                class="w-full bg-white cursor-pointer border border-gray-300 rounded-lg px-3 py-2.5 pr-10 text-sm ring-3 ring-gray-200 focus:outline-none focus:ring-3 focus:ring-blue-100 appearance-none"
               >
                 <option value="">Toutes les catégories</option>
                 <option v-for="category in categories" :key="category.value" :value="category.value">
@@ -48,13 +63,13 @@
                 </option>
               </select>
               <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
+                <UIcon name="solar:alt-arrow-down-line-duotone" class="text-gray-400 size-4" />
               </div>
             </div>
-            <div class="text-sm text-gray-500">
-              {{ sortedExpenses.length }} dépense{{ sortedExpenses.length !== 1 ? 's' : '' }}
+            
+            <!-- Compteur de résultats -->
+            <div class="text-sm text-gray-500 whitespace-nowrap">
+              {{ filteredExpenses.length }} dépense{{ filteredExpenses.length !== 1 ? 's' : '' }}
             </div>
           </div>
           <div class="flex items-center flex-wrap gap-1.5">
@@ -314,6 +329,7 @@ type SortOption = 'amount-asc' | 'amount-desc' | 'frequency-asc' | 'frequency-de
 
 const sortBy = ref<SortOption>('frequency-asc');
 const selectedCategory = ref<string>('');
+const searchQuery = ref<string>('');
 
 const sortOptions: {
   icon: string; value: SortOption; label: string 
@@ -334,8 +350,25 @@ const categories = [
 ];
 
 const filteredExpenses = computed(() => {
-  if (!selectedCategory.value) return expensesStore.expenses;
-  return expensesStore.expenses.filter(expense => expense.category === selectedCategory.value);
+  let result = [...expensesStore.expenses];
+  
+  // Filtre par catégorie
+  if (selectedCategory.value) {
+    result = result.filter(expense => expense.category === selectedCategory.value);
+  }
+  
+  // Filtre par recherche
+  if (searchQuery.value) {
+    const query = searchQuery.value.toLowerCase();
+    result = result.filter(expense => 
+      expense.title.toLowerCase().includes(query) || 
+      expense.category.toLowerCase().includes(query) ||
+      expense.amount.toString().includes(query) ||
+      (expense.description && expense.description.toLowerCase().includes(query))
+    );
+  }
+  
+  return result;
 });
 
 const sortedExpenses = computed(() => {
