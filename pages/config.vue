@@ -5,14 +5,14 @@
 
       <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
         <h1 class="text-3xl font-semibold">Config</h1>
-        <div class="flex flex-wrap gap-4">
+        <!-- <div class="flex flex-wrap gap-4">
           <button 
             class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer"
           >
             <UIcon name="solar:download-square-line-duotone" class="size-6" />
             Sauvegarder
           </button>
-        </div>
+        </div> -->
       </div>
 
       <div class="bg-white p-6 rounded-lg shadow overflow-hidden">

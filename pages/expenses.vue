@@ -14,25 +14,42 @@
             <div class="flex justify-between items-center">
               <div class="flex gap-3">
                 <button 
-                  class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer"
+                  class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer focus:ring-blue-100"
+                  @click="showForm = true"
+                >
+                  <UIcon name="solar:add-circle-line-duotone" class="size-6" />
+                  Nouvelle dépense
+                </button>
+
+                <button 
+                  class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer focus:ring-blue-100"
                   @click="exportData"
                 >
                   <UIcon name="solar:download-minimalistic-line-duotone" class="size-6" />
+                  Exporter
                 </button>
-                <label class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer">
-                  <input type="file" class="hidden" accept=".json" @change="importData">
+                
+                <label 
+                  class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer focus:ring-blue-100"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Importer des données depuis un fichier JSON"
+                  @keydown.enter.prevent="$el.querySelector('input').click()"
+                  @keydown.space.prevent="$el.querySelector('input').click()"
+                >
+                  <input 
+                    type="file" 
+                    class="hidden" 
+                    accept=".json" 
+                    aria-hidden="true"
+                    @change="importData"
+                  >
                   <UIcon name="solar:upload-minimalistic-line-duotone" class="size-6" />
+                  Importer
                 </label>
               </div>
             </div>
-            -
-            <button 
-              class="gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-sm text-gray-800 px-4 py-2 rounded-lg transition-colors ring-3 ring-gray-200 flex items-center cursor-pointer"
-              @click="showForm = true"
-            >
-              <UIcon name="solar:add-circle-line-duotone" class="size-6" />
-              Nouvelle dépense
-            </button>
+            
           </div>
         </div>
         
@@ -402,9 +419,6 @@ const newExpense = ref<Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>>({
   date: now,
   monthlyAmount: 0,
 });
-
-
-
 
 // Réinitialiser le formulaire
 const resetForm = () => {

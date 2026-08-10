@@ -9,7 +9,7 @@ function calculateMonthlyAmount(amount: number, frequency: 'monthly' | 'yearly')
 }
 
 export const useExpensesStore = defineStore('expenses', () => {
-  
+   
   const EXPENSES_KEY = 'app-budget-expenses';
   const BASE_AMOUNT_KEY = 'app-budget-base-amount';
   

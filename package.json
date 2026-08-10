@@ -19,6 +19,7 @@
     "@tailwindcss/vite": "^4.1.11",
     "@types/file-saver": "^2.0.7",
     "@unhead/vue": "^2.0.11",
+    "better-sqlite3": "^11.10.0",
     "chart.js": "^4.5.0",
     "eslint": "^9.30.0",
     "file-saver": "^2.0.5",

@@ -1,10 +1,10 @@
 import { defineNuxtPlugin } from '#app';
-import Toast, { type PluginOptions } from 'vue-toastification';
+import Toast, { type PluginOptions, POSITION } from 'vue-toastification';
 import 'vue-toastification/dist/index.css';
 
 export default defineNuxtPlugin((nuxtApp) => {
   const options: PluginOptions = {
-    position: 'top-right',
+    position: POSITION.TOP_RIGHT,
     timeout: 5000,
     closeOnClick: true,
     pauseOnFocusLoss: true,
@@ -12,7 +12,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     draggable: true,
     draggablePercent: 0.6,
     showCloseButtonOnHover: false,
-    hideProgressBar: true,
+    hideProgressBar: false,
     closeButton: 'button',
     icon: true,
     rtl: false

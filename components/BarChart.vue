@@ -36,7 +36,9 @@ const defaultOptions: ChartOptions<'bar'> = {
         label: function(context) {
           const label = context.dataset.label || '';
           const value = context.raw as number;
-          return `${label}: ${value}€`;
+          const total = Number(context.dataset.data?.reduce((a: number|null, b: number|null) => a + b, 0) || 0);
+          const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+          return `${label}: ${value}€ (${percentage}%)`;
         }
       }
     }
